@@ -1,0 +1,3639 @@
+{
+  "name": "linkedin post new with zernio",
+  "nodes": [
+    {
+      "parameters": {
+        "text": "={{ $('Google Sheets Trigger').isExecuted ? $('Google Sheets Trigger').item.json['Paylaşım Konunuz'] : $('Get row(s) in sheet').item.json['Paylaşım Konunuz'] }}",
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"secenek_1\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"baslik\": { \"type\": \"string\", \"description\": \"Kurumsal/Profesyonel tarzda post başlığı\" },\n        \"icerik\": { \"type\": \"string\", \"description\": \"Paragraflı, uygun boşluklu ve emojili gönderi metni\" },\n        \"image_prompt\": { \"type\": \"string\", \"description\": \"gpt-image-1 için detaylı İngilizce görsel üretim promptu\" },\n        \"image_prompt_tr\": { \"type\": \"string\", \"description\": \"Müşteriye Telegram'da gösterilecek olan görselin Türkçe tasviri\" }\n      },\n      \"required\": [\"baslik\", \"icerik\", \"image_prompt\", \"image_prompt_tr\"]\n    },\n    \"secenek_2\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"baslik\": { \"type\": \"string\", \"description\": \"İlham Verici/Hikaye tarzında post başlığı\" },\n        \"icerik\": { \"type\": \"string\", \"description\": \"Paragraflı, uygun boşluklu ve emojili gönderi metni\" },\n        \"image_prompt\": { \"type\": \"string\", \"description\": \"gpt-image-1 için detaylı İngilizce görsel üretim promptu\" },\n        \"image_prompt_tr\": { \"type\": \"string\", \"description\": \"Müşteriye Telegram'da gösterilecek olan görselin Türkçe tasviri\" }\n      },\n      \"required\": [\"baslik\", \"icerik\", \"image_prompt\", \"image_prompt_tr\"]\n    },\n    \"secenek_3\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"baslik\": { \"type\": \"string\", \"description\": \"İstatistik/Sorun Çözümü odaklı post başlığı\" },\n        \"icerik\": { \"type\": \"string\", \"description\": \"Paragraflı, uygun boşluklu ve emojili gönderi metni\" },\n        \"image_prompt\": { \"type\": \"string\", \"description\": \"gpt-image-1 için detaylı İngilizce görsel üretim promptu\" },\n        \"image_prompt_tr\": { \"type\": \"string\", \"description\": \"Müşteriye Telegram'da gösterilecek olan görselin Türkçe tasviri\" }\n      },\n      \"required\": [\"baslik\", \"icerik\", \"image_prompt\", \"image_prompt_tr\"]\n    }\n  },\n  \"required\": [\"secenek_1\", \"secenek_2\", \"secenek_3\"]\n}",
+        "options": {
+          "systemPromptTemplate": "=Sen \"{{ $('Google Sheets Trigger').isExecuted ? $('Google Sheets Trigger').item.json['Şirketinizin İsmi'] : $('Get row(s) in sheet').item.json['Şirketinizin İsmi'] }}\" için içerik üreten kıdemli bir sosyal medya ve SEO uzmanısın. Sana verilen konu hakkında LinkedIn'de paylaşılmak üzere 3 farklı tarzda (Örn: 1. Kurumsal/Profesyonel, 2. İlham Verici/Hikaye Anlatıcılığı, 3. İstatistik/Sorun Çözümü odaklı) post alternatifi üret. Çıktıyı kesinlikle istenen şemaya uygun ver. Metinleri tek bir blok halinde yazma, paragraflar arasında mutlaka uygun boşluklar (satır atlamaları) bırak ve abartıya kaçmadan konuya uygun emojiler kullan. Aynı zamanda metinlerin sonunda konuya uygun hashtagler kullan. Görsellerde kesinlikle yazı olmaması çok hayati bir kuraldır. Bu yüzden, ürettiğin her 3 İngilizce görsel promptunun (image_prompt) en sonuna mutlaka, ama mutlaka kelimesi kelimesine şu İngilizce cümleyi ekle: 'Absolutely no text, no typography, no letters, no numbers, no words, and no watermarks in the image.' \n\nAyrıca kullanıcının Telegram'da okuyup ne çizileceğini anlaması için bu görselin yalın ve anlaşılır Türkçe tasvirini 'image_prompt_tr' alanına ekle. 'image_prompt' alanı ise gpt-image-1 sistemi için mutlaka İngilizce kalmalıdır."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        1184,
+        288
+      ],
+      "id": "e213d1ae-f4f6-46cb-bffc-46390e5a79ea",
+      "name": "Information Extractor"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "builtInTools": {},
+        "options": {
+          "temperature": 1.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1408,
+        464
+      ],
+      "id": "7f2bf67a-47b2-4e9f-adf6-3718a3d108c0",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "TiJCYjEzWZXIZ3yN",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Chat ID Yakalama').isExecuted ? $('Chat ID Yakalama').item.json['chat id'] : $('First Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=📅 Tarih: {{ $now.setZone('Europe/Istanbul').toFormat('dd.MM.yyyy HH:mm') }}\n🚀 Yeni LinkedIn Postu Alternatifleri Hazır!\n📅 Planlanan Paylaşım Zamanı: {{ $('Google Sheets Trigger').isExecuted ? $('Google Sheets Trigger').item.json['Paylaşmak İstediğiniz Tarih'] : $('Get row(s) in sheet').item.json['Paylaşmak İstediğiniz Tarih'] }} - Saat: {{ $('Google Sheets Trigger').isExecuted ? $('Google Sheets Trigger').item.json['Paylaşmak İstediğiniz Saat'] : $('Get row(s) in sheet').item.json['Paylaşmak İstediğiniz Saat'] }}\n\n➖➖➖➖➖➖➖➖➖➖\n1️⃣ SEÇENEK (Kurumsal)\n📌 Başlık: {{ $json.S1_Baslik }}\n\n📝 Metin:\n{{ $json.S1_Metin }}\n\n🎨 Çizilecek Görsel Fikri:\n{{ $('Information Extractor').item.json.output.secenek_1.image_prompt_tr }}\n\n➖➖➖➖➖➖➖➖➖➖\n2️⃣ SEÇENEK (Hikaye)\n📌 Başlık: {{ $json.S2_Baslik }}\n\n📝 Metin:\n{{ $json.S2_Metin }}\n\n🎨 Çizilecek Görsel Fikri:\n{{ $('Information Extractor').item.json.output.secenek_2.image_prompt_tr }}\n\n➖➖➖➖➖➖➖➖➖➖\n3️⃣ SEÇENEK (İstatistik)\n📌 Başlık: {{ $json.S3_Baslik }}\n\n📝 Metin:\n{{ $json.S3_Metin }}\n\n🎨 Çizilecek Görsel Fikri:\n{{ $('Information Extractor').item.json.output.secenek_3.image_prompt_tr }}\n➖➖➖➖➖➖➖➖➖➖\n\n👇 Hangisi için görsel üretilip paylaşılsın?",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "1️⃣ Kurumsal",
+                    "additionalFields": {
+                      "callback_data": "={{ $('Google Sheets Trigger').isExecuted ? $('Google Sheets Trigger').item.json['Zaman damgası'] : $('Get row(s) in sheet').item.json['Zaman damgası'] }}|1"
+                    }
+                  },
+                  {
+                    "text": "2️⃣ Hikaye",
+                    "additionalFields": {
+                      "callback_data": "={{ $('Google Sheets Trigger').isExecuted ? $('Google Sheets Trigger').item.json['Zaman damgası'] : $('Get row(s) in sheet').item.json['Zaman damgası'] }}|2"
+                    }
+                  },
+                  {
+                    "text": "3️⃣ İstatistik",
+                    "additionalFields": {
+                      "callback_data": "={{ $('Google Sheets Trigger').isExecuted ? $('Google Sheets Trigger').item.json['Zaman damgası'] : $('Get row(s) in sheet').item.json['Zaman damgası'] }}|3"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1968,
+        288
+      ],
+      "id": "cc79b477-29d8-48af-9069-28ca226bfe07",
+      "name": "Send a text message",
+      "webhookId": "77987377-7e45-41f7-b75c-c5c6b63297e3",
+      "credentials": {
+        "telegramApi": {
+          "id": "a9NUFbYoxRZADpE9",
+          "name": "linkedin_post_new_bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        112,
+        720
+      ],
+      "id": "674ffe29-576a-4691-8c28-0ffa23d90958",
+      "name": "First Telegram Trigger",
+      "webhookId": "e7722e87-e5fc-48b1-91ac-151affc4b185",
+      "credentials": {
+        "telegramApi": {
+          "id": "a9NUFbYoxRZADpE9",
+          "name": "linkedin_post_new_bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA",
+          "mode": "list",
+          "cachedResultName": "linkedin post new",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1586533763,
+          "mode": "list",
+          "cachedResultName": "Form Yanıtları 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit#gid=1586533763"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        112,
+        320
+      ],
+      "id": "676460c4-7dc4-46cc-bdbd-6dd4dae0a2ae",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "hukVb0h8ge1kXqok",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e529a49c-4a61-4118-962f-a20157fc1281",
+              "leftValue": "={{ $json['chat id'] }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        528,
+        320
+      ],
+      "id": "dfd951c7-2477-4cd8-bab7-f25c5c557f08",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA",
+          "mode": "list",
+          "cachedResultName": "linkedin post new",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1586533763,
+          "mode": "list",
+          "cachedResultName": "Form Yanıtları 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit#gid=1586533763"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Zaman damgası": "={{ $('Google Sheets Trigger').item.json['Zaman damgası'] }}",
+            "Durum": "Telegram Botu Başlatılmadı"
+          },
+          "matchingColumns": [
+            "Zaman damgası"
+          ],
+          "schema": [
+            {
+              "id": "Zaman damgası",
+              "displayName": "Zaman damgası",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Şirketinizin İsmi",
+              "displayName": "Şirketinizin İsmi",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Paylaşım Konunuz",
+              "displayName": "Paylaşım Konunuz",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Paylaşmak İstediğiniz Tarih",
+              "displayName": "Paylaşmak İstediğiniz Tarih",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Paylaşmak İstediğiniz Saat",
+              "displayName": "Paylaşmak İstediğiniz Saat",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Telegram Kullanıcı Adınız",
+              "displayName": "Telegram Kullanıcı Adınız",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Linkedin Kullanıcı Adınız",
+              "displayName": "Linkedin Kullanıcı Adınız",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Durum",
+              "displayName": "Durum",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        448
+      ],
+      "id": "f4c7f4ee-6dda-48d2-ba0a-98f0e01c44bc",
+      "name": "Update row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Wv5PUrbdI8I9KQ2m",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA",
+          "mode": "list",
+          "cachedResultName": "linkedin post new",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 512683435,
+          "mode": "list",
+          "cachedResultName": "Kullanıcılar",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit#gid=512683435"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Telegram Kullanıcı Adı": "={{ $('First Telegram Trigger').item.json.message.from.username }}",
+            "chat id": "={{ $('First Telegram Trigger').item.json.message.chat.id }}"
+          },
+          "matchingColumns": [
+            "Telegram Kullanıcı Adı"
+          ],
+          "schema": [
+            {
+              "id": "Telegram Kullanıcı Adı",
+              "displayName": "Telegram Kullanıcı Adı",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "chat id",
+              "displayName": "chat id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Zernio Profile ID",
+              "displayName": "Zernio Profile ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Linkedin Kullanıcı Adı",
+              "displayName": "Linkedin Kullanıcı Adı",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Token",
+              "displayName": "Token",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        544,
+        736
+      ],
+      "id": "10568370-d56d-4c3e-a4be-6249ff7ff159",
+      "name": "Telegram Chat ID Kaydetme",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Wv5PUrbdI8I9KQ2m",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA",
+          "mode": "list",
+          "cachedResultName": "linkedin post new",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 512683435,
+          "mode": "list",
+          "cachedResultName": "Kullanıcılar",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit#gid=512683435"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Telegram Kullanıcı Adı",
+              "lookupValue": "={{ $json['Telegram Kullanıcı Adınız'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        320,
+        320
+      ],
+      "id": "40df8868-b850-4627-91f2-e4f975652e0e",
+      "name": "Chat ID Yakalama",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Wv5PUrbdI8I9KQ2m",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA",
+          "mode": "list",
+          "cachedResultName": "linkedin post new",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1586533763,
+          "mode": "list",
+          "cachedResultName": "Form Yanıtları 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit#gid=1586533763"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Telegram Kullanıcı Adınız",
+              "lookupValue": "={{ $json['Telegram Kullanıcı Adı'] }}"
+            },
+            {
+              "lookupColumn": "Durum",
+              "lookupValue": "Telegram Botu Başlatılmadı"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        752,
+        736
+      ],
+      "id": "0a3013c4-2c78-406e-ab6f-5598bf2f7402",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Wv5PUrbdI8I9KQ2m",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d1bc29f0-5fa9-4c37-bfbb-9ce024999c2d",
+              "leftValue": "={{ $json['Zaman damgası'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        960,
+        736
+      ],
+      "id": "a141ffb1-ff17-4d1c-ac58-c0df96deac87",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "content": "## İlk Kayıt\n",
+        "height": 304,
+        "width": 1184
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        16,
+        656
+      ],
+      "typeVersion": 1,
+      "id": "550d40d6-360c-47b4-b8cd-f3fb6a537b02",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Metin Üretme\n",
+        "height": 368,
+        "width": 2192,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        16,
+        240
+      ],
+      "typeVersion": 1,
+      "id": "285e1213-231d-4125-927b-78e3d1482239",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA",
+          "mode": "list",
+          "cachedResultName": "linkedin post new",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 512683435,
+          "mode": "list",
+          "cachedResultName": "Kullanıcılar",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit#gid=512683435"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Telegram Kullanıcı Adı": "={{ $('Google Sheets Trigger').isExecuted ? $('Google Sheets Trigger').item.json['Telegram Kullanıcı Adınız'] : $('Get row(s) in sheet').item.json['Telegram Kullanıcı Adınız'] }}",
+            "Linkedin Kullanıcı Adı": "={{ $('Google Sheets Trigger').isExecuted ? $('Google Sheets Trigger').item.json['Linkedin Kullanıcı Adınız'] : $('Get row(s) in sheet').item.json['Linkedin Kullanıcı Adınız'] }}",
+            "row_number": 0
+          },
+          "matchingColumns": [
+            "Telegram Kullanıcı Adı"
+          ],
+          "schema": [
+            {
+              "id": "Telegram Kullanıcı Adı",
+              "displayName": "Telegram Kullanıcı Adı",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "chat id",
+              "displayName": "chat id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Zernio Profile ID",
+              "displayName": "Zernio Profile ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Linkedin Kullanıcı Adı",
+              "displayName": "Linkedin Kullanıcı Adı",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Token",
+              "displayName": "Token",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1552,
+        288
+      ],
+      "id": "98c62b4b-8565-4cdc-9add-39da1879f24f",
+      "name": "Linkedin Adını \"Kullanıcılar\" Sayfasına Aktarma",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Wv5PUrbdI8I9KQ2m",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('First Telegram Trigger').item.json.callback_query.data.split('|')[1] }}",
+                    "rightValue": "1",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "b6231bfc-8056-4e7d-8cf4-5f7a43fa812f"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "511b2619-b512-457f-afee-0a1cf278f46a",
+                    "leftValue": "={{ $('First Telegram Trigger').item.json.callback_query.data.split('|')[1] }}",
+                    "rightValue": "2",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "9e7ed8e7-2839-48ab-9aa1-3872f9f9be86",
+                    "leftValue": "={{ $('First Telegram Trigger').item.json.callback_query.data.split('|')[1] }}",
+                    "rightValue": "3",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        1616,
+        1216
+      ],
+      "id": "b11adb1f-4abc-40f4-a10e-27c209cf9e24",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/images/generations",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "gpt-image-1"
+            },
+            {
+              "name": "prompt",
+              "value": "={{ $('Switch').item.json.S1_Prompt }}"
+            },
+            {
+              "name": "size",
+              "value": "1024x1024"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2096,
+        1040
+      ],
+      "id": "1ed52e40-f87b-4e64-a9bf-0bab328b2193",
+      "name": "HTTP Request",
+      "credentials": {
+        "openAiApi": {
+          "id": "TiJCYjEzWZXIZ3yN",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "data[0].b64_json",
+        "options": {
+          "fileName": "post_gorseli.png"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2304,
+        1232
+      ],
+      "id": "5a25e829-b64f-4fdb-bce5-0e41a42c8c59",
+      "name": "Convert to File1"
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "data[0].b64_json",
+        "options": {
+          "fileName": "post_gorseli.png"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2304,
+        1424
+      ],
+      "id": "352fff33-665c-4a9f-b519-0604196e40b9",
+      "name": "Convert to File2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/images/generations",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "gpt-image-1"
+            },
+            {
+              "name": "prompt",
+              "value": "={{ $('Switch').item.json.S2_Prompt }}"
+            },
+            {
+              "name": "size",
+              "value": "1024x1024"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2096,
+        1232
+      ],
+      "id": "77d41938-e80b-45eb-849a-d082a6ad4646",
+      "name": "HTTP Request1",
+      "credentials": {
+        "openAiApi": {
+          "id": "TiJCYjEzWZXIZ3yN",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/images/generations",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "gpt-image-1"
+            },
+            {
+              "name": "prompt",
+              "value": "={{ $('Switch').item.json.S3_Prompt }}"
+            },
+            {
+              "name": "size",
+              "value": "1024x1024"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2096,
+        1424
+      ],
+      "id": "657a32f7-79d9-4599-8c40-f71d6a5d7798",
+      "name": "HTTP Request2",
+      "credentials": {
+        "openAiApi": {
+          "id": "TiJCYjEzWZXIZ3yN",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA",
+          "mode": "list",
+          "cachedResultName": "linkedin post new",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1586533763,
+          "mode": "list",
+          "cachedResultName": "Form Yanıtları 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit#gid=1586533763"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $('Seçenekleri Yakalama').item.json.row_number }}",
+            "Durum": "Paylaşıldı"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Zaman damgası",
+              "displayName": "Zaman damgası",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Şirketinizin İsmi",
+              "displayName": "Şirketinizin İsmi",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Paylaşım Konunuz",
+              "displayName": "Paylaşım Konunuz",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Paylaşmak İstediğiniz Tarih",
+              "displayName": "Paylaşmak İstediğiniz Tarih",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Paylaşmak İstediğiniz Saat",
+              "displayName": "Paylaşmak İstediğiniz Saat",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Telegram Kullanıcı Adınız",
+              "displayName": "Telegram Kullanıcı Adınız",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Linkedin Kullanıcı Adınız",
+              "displayName": "Linkedin Kullanıcı Adınız",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Durum",
+              "displayName": "Durum",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2928,
+        1040
+      ],
+      "id": "a88d1fb6-9a9c-4f60-be1b-abed7fecf869",
+      "name": "Update Durum",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Wv5PUrbdI8I9KQ2m",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA",
+          "mode": "list",
+          "cachedResultName": "linkedin post new",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1109378740,
+          "mode": "list",
+          "cachedResultName": "Seçenekler",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit#gid=1109378740"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $json.row_number }}",
+            "Status": "Done",
+            "Onaylanan Metin": "={{ $('Switch').item.json.S1_Baslik }}\n\n{{ $('Switch').item.json.S1_Metin }}\n\n{{ $('Switch').item.json.S1_Prompt }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "S1_Baslik",
+              "displayName": "S1_Baslik",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S1_Metin",
+              "displayName": "S1_Metin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S1_Prompt",
+              "displayName": "S1_Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S2_Baslik",
+              "displayName": "S2_Baslik",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S2_Metin",
+              "displayName": "S2_Metin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S2_Prompt",
+              "displayName": "S2_Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S3_Baslik",
+              "displayName": "S3_Baslik",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S3_Metin",
+              "displayName": "S3_Metin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S3_Prompt",
+              "displayName": "S3_Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Onaylanan Metin",
+              "displayName": "Onaylanan Metin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Kullanıcı Adı",
+              "displayName": "Kullanıcı Adı",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Linkedin Adı",
+              "displayName": "Linkedin Adı",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Zaman",
+              "displayName": "Zaman",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3120,
+        1040
+      ],
+      "id": "6b9c0c49-43e2-4742-bc12-4aa0f1f606bb",
+      "name": "Update Status",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Wv5PUrbdI8I9KQ2m",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA",
+          "mode": "list",
+          "cachedResultName": "linkedin post new",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1586533763,
+          "mode": "list",
+          "cachedResultName": "Form Yanıtları 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit#gid=1586533763"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $('Seçenekleri Yakalama').item.json.row_number }}",
+            "Durum": "Paylaşıldı"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Zaman damgası",
+              "displayName": "Zaman damgası",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Şirketinizin İsmi",
+              "displayName": "Şirketinizin İsmi",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Paylaşım Konunuz",
+              "displayName": "Paylaşım Konunuz",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Paylaşmak İstediğiniz Tarih",
+              "displayName": "Paylaşmak İstediğiniz Tarih",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Paylaşmak İstediğiniz Saat",
+              "displayName": "Paylaşmak İstediğiniz Saat",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Telegram Kullanıcı Adınız",
+              "displayName": "Telegram Kullanıcı Adınız",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Linkedin Kullanıcı Adınız",
+              "displayName": "Linkedin Kullanıcı Adınız",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Durum",
+              "displayName": "Durum",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2928,
+        1232
+      ],
+      "id": "143af89a-e998-4645-8eaa-a1882334d180",
+      "name": "Update Durum1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Wv5PUrbdI8I9KQ2m",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA",
+          "mode": "list",
+          "cachedResultName": "linkedin post new",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1586533763,
+          "mode": "list",
+          "cachedResultName": "Form Yanıtları 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit#gid=1586533763"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $('Seçenekleri Yakalama').item.json.row_number }}",
+            "Durum": "Paylaşıldı"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Zaman damgası",
+              "displayName": "Zaman damgası",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Şirketinizin İsmi",
+              "displayName": "Şirketinizin İsmi",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Paylaşım Konunuz",
+              "displayName": "Paylaşım Konunuz",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Paylaşmak İstediğiniz Tarih",
+              "displayName": "Paylaşmak İstediğiniz Tarih",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Paylaşmak İstediğiniz Saat",
+              "displayName": "Paylaşmak İstediğiniz Saat",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Telegram Kullanıcı Adınız",
+              "displayName": "Telegram Kullanıcı Adınız",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Linkedin Kullanıcı Adınız",
+              "displayName": "Linkedin Kullanıcı Adınız",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Durum",
+              "displayName": "Durum",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2928,
+        1424
+      ],
+      "id": "a139c77c-4f2e-44d8-b6aa-78ee8c78e09f",
+      "name": "Update Durum2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Wv5PUrbdI8I9KQ2m",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA",
+          "mode": "list",
+          "cachedResultName": "linkedin post new",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1109378740,
+          "mode": "list",
+          "cachedResultName": "Seçenekler",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit#gid=1109378740"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $json.row_number }}",
+            "Status": "Done",
+            "Onaylanan Metin": "={{ $('Switch').item.json.S2_Baslik }}\n\n{{ $('Switch').item.json.S2_Metin }}\n\n{{ $('Switch').item.json.S2_Prompt }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "S1_Baslik",
+              "displayName": "S1_Baslik",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S1_Metin",
+              "displayName": "S1_Metin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S1_Prompt",
+              "displayName": "S1_Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S2_Baslik",
+              "displayName": "S2_Baslik",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S2_Metin",
+              "displayName": "S2_Metin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S2_Prompt",
+              "displayName": "S2_Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S3_Baslik",
+              "displayName": "S3_Baslik",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S3_Metin",
+              "displayName": "S3_Metin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S3_Prompt",
+              "displayName": "S3_Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Onaylanan Metin",
+              "displayName": "Onaylanan Metin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Kullanıcı Adı",
+              "displayName": "Kullanıcı Adı",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Linkedin Adı",
+              "displayName": "Linkedin Adı",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Zaman",
+              "displayName": "Zaman",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3120,
+        1232
+      ],
+      "id": "daf89c06-229e-4464-9e2f-24ab34edc797",
+      "name": "Update Status1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Wv5PUrbdI8I9KQ2m",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA",
+          "mode": "list",
+          "cachedResultName": "linkedin post new",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1109378740,
+          "mode": "list",
+          "cachedResultName": "Seçenekler",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit#gid=1109378740"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $json.row_number }}",
+            "Status": "Done",
+            "Onaylanan Metin": "={{ $('Switch').item.json.S3_Baslik }}\n\n{{ $('Switch').item.json.S3_Metin }}\n\n{{ $('Switch').item.json.S3_Prompt }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "S1_Baslik",
+              "displayName": "S1_Baslik",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S1_Metin",
+              "displayName": "S1_Metin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S1_Prompt",
+              "displayName": "S1_Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S2_Baslik",
+              "displayName": "S2_Baslik",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S2_Metin",
+              "displayName": "S2_Metin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S2_Prompt",
+              "displayName": "S2_Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S3_Baslik",
+              "displayName": "S3_Baslik",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S3_Metin",
+              "displayName": "S3_Metin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "S3_Prompt",
+              "displayName": "S3_Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Onaylanan Metin",
+              "displayName": "Onaylanan Metin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Kullanıcı Adı",
+              "displayName": "Kullanıcı Adı",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Linkedin Adı",
+              "displayName": "Linkedin Adı",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Zaman",
+              "displayName": "Zaman",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3120,
+        1424
+      ],
+      "id": "d265cb12-4b24-48b3-a093-8166fffa4dff",
+      "name": "Update Status2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Wv5PUrbdI8I9KQ2m",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA",
+          "mode": "list",
+          "cachedResultName": "linkedin post new",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1109378740,
+          "mode": "list",
+          "cachedResultName": "seçenekler",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit#gid=1109378740"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Status"
+            },
+            {
+              "lookupColumn": "Linkedin Adı",
+              "lookupValue": "={{ $('zernio id yakalama').item.json['Linkedin Kullanıcı Adı'] }}"
+            },
+            {
+              "lookupColumn": "Kullanıcı Adı",
+              "lookupValue": "={{ $('zernio id yakalama').item.json['Telegram Kullanıcı Adı'] }}"
+            },
+            {
+              "lookupColumn": "Zaman",
+              "lookupValue": "={{ $('Paylaşım Zamanı Yakalama').item.json['Zaman damgası'] }}"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1424,
+        1232
+      ],
+      "id": "b2225b0c-68ea-4edc-945d-7749f56bf225",
+      "name": "Seçenekleri Yakalama",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Wv5PUrbdI8I9KQ2m",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "editMessageText",
+        "chatId": "={{ $('First Telegram Trigger').item.json.callback_query.message.chat.id }}",
+        "messageId": "={{ $('First Telegram Trigger').item.json.callback_query.message.message_id }}",
+        "text": "=Seçiminiz başarıyla kaydedildi! Paylaşımınız belirlediğiniz gün ve saatte otomatik olarak LinkedIn hesabınızda paylaşılacaktır. 🚀",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        1232
+      ],
+      "id": "87e8f9e2-a985-46f4-a145-8c5e015db045",
+      "name": "Seçiminiz Yapıldı",
+      "webhookId": "8a3f71f1-5141-400b-82be-953d6928e234",
+      "credentials": {
+        "telegramApi": {
+          "id": "a9NUFbYoxRZADpE9",
+          "name": "linkedin_post_new_bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "data[0].b64_json",
+        "options": {
+          "fileName": "post_gorseli.png"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2304,
+        1040
+      ],
+      "id": "13c7bd60-558e-4784-b18c-b5bf015e935f",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://zernio.com/api/v1/media/presign",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"filename\": \"post_gorseli.png\",\n  \"contentType\": \"image/png\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1888,
+        1040
+      ],
+      "id": "c0e90974-6cc2-4c86-bbfe-701bc02af9f3",
+      "name": "Zernio Presign",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "DSVz10oN25hMPzTR",
+          "name": "zernio"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "={{ $('Zernio Presign').item.json.uploadUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "image/png"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2512,
+        1040
+      ],
+      "id": "0d1be646-5ed3-43f5-be6e-08745d3a7165",
+      "name": "Zernio Upload"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA",
+          "mode": "list",
+          "cachedResultName": "linkedin post new",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 512683435,
+          "mode": "list",
+          "cachedResultName": "Kullanıcılar",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit#gid=512683435"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Telegram Kullanıcı Adı",
+              "lookupValue": "={{ $('First Telegram Trigger').item.json.callback_query.message.chat.username }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        80,
+        1248
+      ],
+      "id": "9057b459-7f33-4d7f-aab3-f6b22228af8d",
+      "name": "zernio id yakalama",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Wv5PUrbdI8I9KQ2m",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://zernio.com/api/v1/posts",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"content\": {{ JSON.stringify($('Seçenekleri Yakalama').item.json['S1_Baslik'] + '\\n\\n' + $('Seçenekleri Yakalama').item.json['S1_Metin']) }},\n  \"mediaItems\": [\n    { \"url\": \"{{ $('Zernio Presign').item.json.publicUrl }}\", \"type\": \"image\" }\n  ],\n  \"platforms\": [\n    { \"platform\": \"linkedin\", \"accountId\": \"{{ $('zernio id yakalama').item.json['Zernio Profile ID'] }}\" }\n  ],\n  \"publishNow\": true\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2736,
+        1040
+      ],
+      "id": "a7ac711f-93e5-44a5-815b-b81e5ae44e63",
+      "name": "Zernio Post",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "DSVz10oN25hMPzTR",
+          "name": "zernio"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://zernio.com/api/v1/media/presign",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"filename\": \"post_gorseli.png\",\n  \"contentType\": \"image/png\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1888,
+        1232
+      ],
+      "id": "2cec6540-e6cb-4d93-bc2a-491dd0fc389c",
+      "name": "Zernio Presign1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "DSVz10oN25hMPzTR",
+          "name": "zernio"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://zernio.com/api/v1/media/presign",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"filename\": \"post_gorseli.png\",\n  \"contentType\": \"image/png\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1888,
+        1424
+      ],
+      "id": "44946360-1a78-4807-a7d7-39ca6e357cbe",
+      "name": "Zernio Presign2",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "DSVz10oN25hMPzTR",
+          "name": "zernio"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "={{ $('Zernio Presign1').item.json.uploadUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "image/png"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2512,
+        1232
+      ],
+      "id": "090c2a1d-2608-421b-a77c-8d225107715d",
+      "name": "Zernio Upload1"
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "={{ $('Zernio Presign2').item.json.uploadUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "image/png"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2512,
+        1424
+      ],
+      "id": "a9516ad9-d519-4bc7-80f0-f06ddc6a167f",
+      "name": "Zernio Upload2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://zernio.com/api/v1/posts",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"content\": {{ JSON.stringify($('Seçenekleri Yakalama').item.json['S2_Baslik'] + '\\n\\n' + $('Seçenekleri Yakalama').item.json['S2_Metin']) }},\n  \"mediaItems\": [\n    { \"url\": \"{{ $('Zernio Presign1').item.json.publicUrl }}\", \"type\": \"image\" }\n  ],\n  \"platforms\": [\n    { \"platform\": \"linkedin\", \"accountId\": \"{{ $('zernio id yakalama').item.json['Zernio Profile ID'] }}\" }\n  ],\n  \"publishNow\": true\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2736,
+        1232
+      ],
+      "id": "adda3d85-71cc-46f9-a58e-04ad76a2cee4",
+      "name": "Zernio Post1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "DSVz10oN25hMPzTR",
+          "name": "zernio"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://zernio.com/api/v1/posts",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"content\": {{ JSON.stringify($('Seçenekleri Yakalama').item.json['S3_Baslik'] + '\\n\\n' + $('Seçenekleri Yakalama').item.json['S3_Metin']) }},\n  \"mediaItems\": [\n    { \"url\": \"{{ $('Zernio Presign2').item.json.publicUrl }}\", \"type\": \"image\" }\n  ],\n  \"platforms\": [\n    { \"platform\": \"linkedin\", \"accountId\": \"{{ $('zernio id yakalama').item.json['Zernio Profile ID'] }}\" }\n  ],\n  \"publishNow\": true\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2736,
+        1424
+      ],
+      "id": "a18d571d-abac-4525-8158-2fdcbdb30675",
+      "name": "Zernio Post2",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "DSVz10oN25hMPzTR",
+          "name": "zernio"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "bcc38780-e9a7-44ce-855b-e94de2c50034",
+              "leftValue": "={{ $json['Zernio Profile ID'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        240,
+        1248
+      ],
+      "id": "476789d0-67e4-4ae7-b593-c7d750667cc6",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('First Telegram Trigger').item.json.callback_query.message.chat.id }}",
+        "text": "=Henüz LinkedIn hesabınızı sisteme bağlamadınız. Lütfen WhatsApp üzerinden size iletilen bağlantı linkine tıklayarak hesabınızı yetkilendirin, ardından butona tekrar basarak seçim yapın.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        1424
+      ],
+      "id": "e9c486ce-6684-425d-af5b-03ba9cfb38d9",
+      "name": "Send a text message1",
+      "webhookId": "4a8170fa-d202-45f5-8706-e8933432e329",
+      "credentials": {
+        "telegramApi": {
+          "id": "a9NUFbYoxRZADpE9",
+          "name": "linkedin_post_new_bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "783eed8f-9b12-4293-8149-2239d791c496",
+              "leftValue": "={{ $json.callback_query != undefined }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        288,
+        720
+      ],
+      "id": "8c48291d-ee45-468f-a550-b482c8340e2f",
+      "name": "If3"
+    },
+    {
+      "parameters": {
+        "content": "## Görsel Üretimi ve Paylaşım\n",
+        "height": 592,
+        "width": 3332
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        16,
+        1008
+      ],
+      "typeVersion": 1,
+      "id": "8eb46233-b27e-4fdb-840c-4462a5a0cd71",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA",
+          "mode": "list",
+          "cachedResultName": "linkedin post new",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1586533763,
+          "mode": "list",
+          "cachedResultName": "Form Yanıtları 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit#gid=1586533763"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Zaman damgası",
+              "lookupValue": "={{ $('First Telegram Trigger').item.json.callback_query.data.split('|')[0] }}"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": false
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        656,
+        1232
+      ],
+      "id": "8a5b79c5-9483-4b46-8616-9a8e3a56e04e",
+      "name": "Paylaşım Zamanı Yakalama",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Wv5PUrbdI8I9KQ2m",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA",
+          "mode": "list",
+          "cachedResultName": "linkedin post new",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1586533763,
+          "mode": "list",
+          "cachedResultName": "Form Yanıtları 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit#gid=1586533763"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Durum": "Onaylandı",
+            "Zaman damgası": "={{ $json[\"Zaman damgası\"] }}"
+          },
+          "matchingColumns": [
+            "Zaman damgası"
+          ],
+          "schema": [
+            {
+              "id": "Zaman damgası",
+              "displayName": "Zaman damgası",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Şirketinizin İsmi",
+              "displayName": "Şirketinizin İsmi",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Paylaşım Konunuz",
+              "displayName": "Paylaşım Konunuz",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Paylaşmak İstediğiniz Tarih",
+              "displayName": "Paylaşmak İstediğiniz Tarih",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Paylaşmak İstediğiniz Saat",
+              "displayName": "Paylaşmak İstediğiniz Saat",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Telegram Kullanıcı Adınız",
+              "displayName": "Telegram Kullanıcı Adınız",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Linkedin Kullanıcı Adınız",
+              "displayName": "Linkedin Kullanıcı Adınız",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Durum",
+              "displayName": "Durum",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        848,
+        1232
+      ],
+      "id": "2e5c6b8b-70ad-4124-b5ee-3fcb0916b65c",
+      "name": "Durumu \"Onaylandı\" Yapmak",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Wv5PUrbdI8I9KQ2m",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resume": "specificTime",
+        "dateTime": "={{ $('Paylaşım Zamanı Yakalama').item.json[\"Paylaşmak İstediğiniz Tarih\"].split('.').reverse().join('-') }}T{{ $('Paylaşım Zamanı Yakalama').item.json[\"Paylaşmak İstediğiniz Saat\"] }}"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1232,
+        1232
+      ],
+      "id": "01b1f199-71a1-4450-a338-a80e9ba791cf",
+      "name": "Wait",
+      "webhookId": "93e75db7-ff5e-4885-8506-ee6f695eb02a"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA",
+          "mode": "list",
+          "cachedResultName": "linkedin post new",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1109378740,
+          "mode": "list",
+          "cachedResultName": "seçenekler",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit#gid=1109378740"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "S1_Baslik": "={{ $('Information Extractor').item.json.output.secenek_1.baslik }}",
+            "S1_Metin": "={{ $('Information Extractor').item.json.output.secenek_1.icerik }}",
+            "S1_Prompt": "={{ $('Information Extractor').item.json.output.secenek_1.image_prompt }}",
+            "S2_Baslik": "={{ $('Information Extractor').item.json.output.secenek_2.baslik }}",
+            "S2_Metin": "={{ $('Information Extractor').item.json.output.secenek_2.icerik }}",
+            "S2_Prompt": "={{ $('Information Extractor').item.json.output.secenek_2.image_prompt }}",
+            "S3_Baslik": "={{ $('Information Extractor').item.json.output.secenek_3.baslik }}",
+            "S3_Metin": "={{ $('Information Extractor').item.json.output.secenek_3.icerik }}",
+            "S3_Prompt": "={{ $('Information Extractor').item.json.output.secenek_3.image_prompt }}",
+            "Kullanıcı Adı": "={{ $('Google Sheets Trigger').isExecuted ? $('Google Sheets Trigger').item.json['Telegram Kullanıcı Adınız'] : $('Get row(s) in sheet').item.json['Telegram Kullanıcı Adınız'] }}",
+            "Linkedin Adı": "={{ $('Google Sheets Trigger').isExecuted ? $('Google Sheets Trigger').item.json['Linkedin Kullanıcı Adınız'] : $('Get row(s) in sheet').item.json['Linkedin Kullanıcı Adınız'] }}",
+            "Zaman": "={{ $('Google Sheets Trigger').isExecuted ? $('Google Sheets Trigger').item.json['Zaman damgası'] : $('Get row(s) in sheet').item.json['Zaman damgası'] }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "S1_Baslik",
+              "displayName": "S1_Baslik",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "S1_Metin",
+              "displayName": "S1_Metin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "S1_Prompt",
+              "displayName": "S1_Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "S2_Baslik",
+              "displayName": "S2_Baslik",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "S2_Metin",
+              "displayName": "S2_Metin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "S2_Prompt",
+              "displayName": "S2_Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "S3_Baslik",
+              "displayName": "S3_Baslik",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "S3_Metin",
+              "displayName": "S3_Metin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "S3_Prompt",
+              "displayName": "S3_Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Onaylanan Metin",
+              "displayName": "Onaylanan Metin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Kullanıcı Adı",
+              "displayName": "Kullanıcı Adı",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Linkedin Adı",
+              "displayName": "Linkedin Adı",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Zaman",
+              "displayName": "Zaman",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1760,
+        288
+      ],
+      "id": "dba20f5e-ff1b-4463-8534-4d5ddb788a64",
+      "name": "Seçenekleri Kaydetme",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Wv5PUrbdI8I9KQ2m",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "aa4deaeb-cfe5-4088-a2ed-b9f7c8f728f0",
+              "leftValue": "={{ $('Chat ID Yakalama').item.json['Token'] }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        816,
+        304
+      ],
+      "id": "fe906387-3ee1-4eef-9541-743046ad1742",
+      "name": "If4"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Chat ID Yakalama').item.json['chat id'] }}",
+        "text": "=Mevcut paylaşım krediniz tükenmiştir. Yeni paylaşımlar oluşturmak için lütfen sistem yöneticisiyle iletişime geçin.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        448
+      ],
+      "id": "00cd9c84-cf61-471b-a61f-43e75614fba8",
+      "name": "Token Yok",
+      "webhookId": "7b82b901-0539-491a-91ce-17fb307516ff",
+      "credentials": {
+        "telegramApi": {
+          "id": "a9NUFbYoxRZADpE9",
+          "name": "linkedin_post_new_bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA",
+          "mode": "list",
+          "cachedResultName": "linkedin post new",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1586533763,
+          "mode": "list",
+          "cachedResultName": "Form Yanıtları 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit#gid=1586533763"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Durum": "Token Yok",
+            "Zaman damgası": "={{ $('Google Sheets Trigger').item.json['Zaman damgası'] }}"
+          },
+          "matchingColumns": [
+            "Zaman damgası"
+          ],
+          "schema": [
+            {
+              "id": "Zaman damgası",
+              "displayName": "Zaman damgası",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Şirketinizin İsmi",
+              "displayName": "Şirketinizin İsmi",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Paylaşım Konunuz",
+              "displayName": "Paylaşım Konunuz",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Paylaşmak İstediğiniz Tarih",
+              "displayName": "Paylaşmak İstediğiniz Tarih",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Paylaşmak İstediğiniz Saat",
+              "displayName": "Paylaşmak İstediğiniz Saat",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Telegram Kullanıcı Adınız",
+              "displayName": "Telegram Kullanıcı Adınız",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Linkedin Kullanıcı Adınız",
+              "displayName": "Linkedin Kullanıcı Adınız",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Durum",
+              "displayName": "Durum",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1184,
+        448
+      ],
+      "id": "56282e8d-c052-4741-95da-17ab23688600",
+      "name": "Durumu \"Token Yok\" Yapma",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Wv5PUrbdI8I9KQ2m",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA",
+          "mode": "list",
+          "cachedResultName": "linkedin post new",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 512683435,
+          "mode": "list",
+          "cachedResultName": "Kullanıcılar",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Q19izxqvkXCZrcm04A_JaxvKIes-UebjuEDXayBtTeA/edit#gid=512683435"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Telegram Kullanıcı Adı": "={{ $('zernio id yakalama').item.json['Telegram Kullanıcı Adı'] }}",
+            "Token": "={{ $('zernio id yakalama').item.json['Token'] - 1 }}"
+          },
+          "matchingColumns": [
+            "Telegram Kullanıcı Adı"
+          ],
+          "schema": [
+            {
+              "id": "Telegram Kullanıcı Adı",
+              "displayName": "Telegram Kullanıcı Adı",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "chat id",
+              "displayName": "chat id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Zernio Profile ID",
+              "displayName": "Zernio Profile ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Linkedin Kullanıcı Adı",
+              "displayName": "Linkedin Kullanıcı Adı",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Token",
+              "displayName": "Token",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1040,
+        1232
+      ],
+      "id": "6aefdd1f-7f5d-47ad-bead-b8ce25013841",
+      "name": "Token Düş",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Wv5PUrbdI8I9KQ2m",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "Linkedin Adını \"Kullanıcılar\" Sayfasına Aktarma",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "First Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "If3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Chat ID Yakalama",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "If4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Chat ID Kaydetme": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat ID Yakalama": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Linkedin Adını \"Kullanıcılar\" Sayfasına Aktarma": {
+      "main": [
+        [
+          {
+            "node": "Seçenekleri Kaydetme",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Zernio Presign",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Zernio Presign1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Zernio Presign2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File1": {
+      "main": [
+        [
+          {
+            "node": "Zernio Upload1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File2": {
+      "main": [
+        [
+          {
+            "node": "Zernio Upload2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Convert to File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Convert to File2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Durum": {
+      "main": [
+        [
+          {
+            "node": "Update Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Durum1": {
+      "main": [
+        [
+          {
+            "node": "Update Status1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Durum2": {
+      "main": [
+        [
+          {
+            "node": "Update Status2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Seçenekleri Yakalama": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Seçiminiz Yapıldı": {
+      "main": [
+        [
+          {
+            "node": "Paylaşım Zamanı Yakalama",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Zernio Upload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zernio Presign": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zernio Upload": {
+      "main": [
+        [
+          {
+            "node": "Zernio Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "zernio id yakalama": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zernio Post": {
+      "main": [
+        [
+          {
+            "node": "Update Durum",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zernio Presign1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zernio Presign2": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zernio Upload1": {
+      "main": [
+        [
+          {
+            "node": "Zernio Post1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zernio Upload2": {
+      "main": [
+        [
+          {
+            "node": "Zernio Post2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zernio Post1": {
+      "main": [
+        [
+          {
+            "node": "Update Durum1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zernio Post2": {
+      "main": [
+        [
+          {
+            "node": "Update Durum2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Seçiminiz Yapıldı",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If3": {
+      "main": [
+        [
+          {
+            "node": "zernio id yakalama",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram Chat ID Kaydetme",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paylaşım Zamanı Yakalama": {
+      "main": [
+        [
+          {
+            "node": "Durumu \"Onaylandı\" Yapmak",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Durumu \"Onaylandı\" Yapmak": {
+      "main": [
+        [
+          {
+            "node": "Token Düş",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Seçenekleri Yakalama",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Seçenekleri Kaydetme": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If4": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Token Yok",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Token Yok": {
+      "main": [
+        [
+          {
+            "node": "Durumu \"Token Yok\" Yapma",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Status": {
+      "main": [
+        []
+      ]
+    },
+    "Update Status1": {
+      "main": [
+        []
+      ]
+    },
+    "Update Status2": {
+      "main": [
+        []
+      ]
+    },
+    "Token Düş": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Europe/Istanbul",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "dccaf497-ad16-42f5-9adc-ea0052108b9a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ad48c02cc4d22fe074c0b93899063a6f3d3d76800b7f88d4b866b93bde1ad708"
+  },
+  "id": "KlYEWVcWSIUQGY1L",
+  "tags": []
+}
